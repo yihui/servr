@@ -13,12 +13,25 @@ jekyll(
   script = c("Makefile", "build.R"),
   serve = TRUE,
   command = "jekyll build",
-  ...
+  ...,
+  pattern = "[.]Rmd$"
 )
 
-rmdv2(dir = ".", script = c("Makefile", "build.R"), in_session = FALSE, ...)
+rmdv2(
+  dir = ".",
+  script = c("Makefile", "build.R"),
+  in_session = FALSE,
+  ...,
+  pattern = "[.]Rmd$"
+)
 
-rmdv1(dir = ".", script = c("Makefile", "build.R"), in_session = FALSE, ...)
+rmdv1(
+  dir = ".",
+  script = c("Makefile", "build.R"),
+  in_session = FALSE,
+  ...,
+  pattern = "[.]Rmd$"
+)
 }
 \arguments{
 \item{dir}{the root directory of the website}
@@ -50,6 +63,9 @@ documents and the website will be compiled but not served}
 \item{command}{a command to build the Jekyll website; by default, it is
 \command{jekyll build}, and you can use alternative commands, such as
 \command{bundle exec jekyll build}}
+
+\item{pattern}{a regular expression passed to \code{\link{list.files}()} to
+match source documents to be compiled (by default, \file{.Rmd} files)}
 
 \item{...}{Server configurations passed to \code{\link{server_config}()}.}
 

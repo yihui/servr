@@ -33,6 +33,8 @@
 #' @param command a command to build the Jekyll website; by default, it is
 #'   \command{jekyll build}, and you can use alternative commands, such as
 #'   \command{bundle exec jekyll build}
+#' @param pattern a regular expression passed to \code{\link{list.files}()} to
+#'   match source documents to be compiled (by default, \file{.Rmd} files)
 #' @inheritParams httd
 #' @rdname dynamic_site
 #' @note Apparently \code{jekyll()} and \code{rmdv1()} require the \pkg{knitr}
@@ -67,14 +69,15 @@
 #' @export
 jekyll = function(
   dir = '.', input = c('.', '_source', '_posts'), output = c('.', '_posts', '_posts'),
-  script = c('Makefile', 'build.R'), serve = TRUE, command = 'jekyll build', ...
+  script = c('Makefile', 'build.R'), serve = TRUE, command = 'jekyll build', ...,
+  pattern = '[.]Rmd$'
 ) {
   baseurl = jekyll_config(dir, 'baseurl', '')
   destination = jekyll_config(dir, 'destination', '_site')
   jekyll_build = function() {
     if (system(command) != 0) stop('Failed to run: ', command)
   }
-  build_all = function() knit_maybe(input, output, script, method = 'jekyll')
+  build_all = function() knit_maybe(input, output, script, method = 'jekyll', pattern = pattern)
 
   if (!serve) {
     in_dir(dir, {
@@ -130,23 +133,31 @@ jekyll_config = function(dir, field, default) {
 #'   turn off the evaluation of that code chunk, and keep on working on the rest
 #'   of code chunks so that data will not be read over and over again.
 #' @export
-rmdv2 = function(dir = '.', script = c('Makefile', 'build.R'), in_session = FALSE, ...) {
-  dynamic_rmd(dir, script, ..., method = 'rmdv2', in_session = in_session)
+rmdv2 = function(
+  dir = '.', script = c('Makefile', 'build.R'), in_session = FALSE, ...,
+  pattern = '[.]Rmd$'
+) {
+  dynamic_rmd(dir, script, ..., method = 'rmdv2', in_session = in_session, pattern = pattern)
 }
 
 #' @rdname dynamic_site
 #' @export
-rmdv1 = function(dir = '.', script = c('Makefile', 'build.R'), in_session = FALSE, ...) {
-  dynamic_rmd(dir, script, ..., method = 'rmdv1', in_session = in_session)
+rmdv1 = function(
+  dir = '.', script = c('Makefile', 'build.R'), in_session = FALSE, ...,
+  pattern = '[.]Rmd$'
+) {
+  dynamic_rmd(dir, script, ..., method = 'rmdv1', in_session = in_session, pattern = pattern)
 }
 
-dynamic_rmd = function(dir, script, ..., method, in_session = FALSE) {
+dynamic_rmd = function(
+  dir, script, ..., method, in_session = FALSE, pattern = '[.]Rmd$'
+) {
   dynamic_site(
     dir, ...,
     build = function(message) {
       # exclude .hidden dirs
       dirs = grep('^[.].', list.dirs(), value = TRUE, invert = TRUE)
-      knit_maybe(dirs, dirs, script, method, in_session)
+      knit_maybe(dirs, dirs, script, method, in_session, pattern)
     },
     site.dir = '.'
   )
@@ -227,7 +238,10 @@ add_js = function(res, js, ...) {
 #'   to build R Markdown files, so I need to know if you are Jekyll, R Markdown
 #'   v2, or something else
 #' @noRd
-knit_maybe = function(input, output, script, method = 'jekyll', in_session = FALSE) {
+knit_maybe = function(
+  input, output, script, method = 'jekyll', in_session = FALSE,
+  pattern = '[.]Rmd$'
+) {
   # if the script is a Makefile, check `make -q` to see if we need to
   # re-generate any files; if we do not, there is nothing to do, otherwise run
   # make, and tell the client that the files have been updated
@@ -244,7 +258,7 @@ knit_maybe = function(input, output, script, method = 'jekyll', in_session = FAL
   # check if R Markdown files need to be recompiled
   res = mapply(
     obsolete_out, input, output,
-    MoreArgs = list(outext = outext), SIMPLIFY = FALSE
+    MoreArgs = list(pattern = pattern, outext = outext), SIMPLIFY = FALSE
   )
   update = FALSE
   # recompile source documents
@@ -277,7 +291,7 @@ obsolete_out = function(input, output, pattern = '[.]Rmd$', outext = '.md') {
   if (!file_test('-d', input)) return()
   src = list.files(input, pattern, full.names = TRUE, ignore.case = TRUE)
   if (length(src) == 0) return()
-  out = sub(pattern, outext, src, ignore.case = TRUE)
+  out = xfun::with_ext(src, outext)
   if (input != output)
     out = paste(output, substring(out, nchar(input) + 1, nchar(out)), sep = '')
   # return sources that are newer than output files

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="generator" content="litedown 1.1.2">
+<title>Server configurations</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/default.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/article.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/copy-button.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/heading-anchor.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/pages.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/site.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/prism-xcode.min.css">
+<meta name="function-index" content="../function-index.json">
+</head>
+<body>
+<nav class="site-nav"><p><a href="../index.html" class="brand">servr</a> <small class="version">v0.33.1</small>
+<a href="../manual.html">Manual</a>
+<a href="../news.html">News</a>
+<a href="../playground/">Playground</a>
+<span class="site-tools">
+<a href="https://github.com/yihui/servr/" title="GitHub repository"><svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 0 0-2.5 15.6v-2c-1.7.4-2.1-.6-2.1-.6-.3-.6-.7-.8-.7-.8-.5-.4 0-.4 0-.4.6 0 .9.6.9.6.5.8 1.3.6 1.9.4.1-.4.3-.7.4-.8C4.5 11.8 3 11.3 3 8.8c0-.7.3-1.3.7-1.8-.1-.4-.3-2 .1-3 0 0 .6-.2 1.8.7a6 6 0 0 1 4.8 0c1.2-1 1.8-.7 1.8-.7.4 1.2.2 2.6.1 3 .4.5.7 1.1.7 1.8 0 2.5-1.5 3-2.9 3.2.3.2.5.7.5 1.3v2.3A8 8 0 0 0 8 0"/></svg></a>
+</span></p></nav>
+<header class="frontmatter">
+<div class="title"><h1>Server configurations</h1></div>
+
+
+
+</header>
+<main>
+<article class="">
+<nav id="TOC" class="side side-left">
+<ul>
+<li><a href="#sec:description">Description</a></li>
+<li><a href="#sec:usage">Usage</a></li>
+<li><a href="#sec:arguments">Arguments</a></li>
+<li><a href="#sec:value">Value</a></li>
+<li><a href="#sec:examples">Examples</a></li>
+</ul>
+</nav>
+<h2 id="sec:description" class="unnumbered">Description</h2>
+<p>The server functions in this package are configured through this function.
+</p>
+<h2 id="sec:usage" class="unnumbered">Usage</h2>
+<pre><code class="language-r">server_config(
+  dir = ".",
+  host = getOption("servr.host", "127.0.0.1"),
+  port,
+  browser,
+  daemon,
+  interval = getOption("servr.interval", 1),
+  baseurl = "",
+  initpath = "",
+  hosturl = identity,
+  auth = getOption("servr.auth"),
+  verbose = TRUE
+)</code></pre>
+<h2 id="sec:arguments" class="unnumbered">Arguments</h2>
+<table class="desc-table" role = "presentation">
+<tr><td><code>dir</code></td>
+<td>
+<p>The root directory to serve.</p>
+</td></tr>
+<tr><td><code>host</code></td>
+<td>
+<p>A string that is a valid IPv4 address that is owned by this
+server, or <code>"0.0.0.0"</code> to listen on all IP addresses.</p>
+</td></tr>
+<tr><td><code>port</code></td>
+<td>
+<p>The TCP port number. If it is not explicitly set, the default
+value will be looked up in this order: First, the command line argument of
+the form <code>-pNNNN</code> (N is a digit from 0 to 9). If it was passed to R
+when R was started, <code>NNNN</code> will be used as the port number. Second,
+the environment variable <code>R_SERVR_PORT</code>. Third, the global option
+<code>servr.port</code> (e.g., <code>options(servr.port = 4322)</code>). If none of
+these command-line arguments, variables, or options were set, the default
+port will be <code>4321</code>. If this port is not available, a random available
+port will be used.</p>
+</td></tr>
+<tr><td><code>browser</code></td>
+<td>
+<p>Whether to launch the default web browser. By default, it is
+<code>TRUE</code> if the R session is <code><a href="https://rdrr.io/r/base/interactive.html">interactive</a>()</code>, or when a
+command line argument <code>-b</code> was passed to R (see
+<code><a href="https://rdrr.io/r/base/commandArgs.html">commandArgs</a>()</code>). N.B. the RStudio viewer is used as the web
+browser if available.</p>
+</td></tr>
+<tr><td><code>daemon</code></td>
+<td>
+<p>Whether to launch a daemonized server (the server does not
+block the current R session) or a blocking server. By default, it is the
+global option <code>getOption('servr.daemon')</code> (e.g., you can set
+<code>options(servr.daemon = TRUE)</code>); if this option was not set,
+<code>daemon = TRUE</code> if a command line argument <code>-d</code> was passed to R
+(through <code>Rscript</code>), or the server is running in an interactive R
+session. Note, however, that even though the server does not block the
+current R session, it is running in the same single-threaded process.
+Therefore, if a request is made from this same session, the client and
+server <em>will</em> block each other. If this is your use case, a better
+solution is to use a package such as <code>callr</code> to run a <code>servr</code>
+in a separate process, e.g, <code>rx &lt;- callr::r_bg(function()
+servr::httd(daemon = FALSE)); do_stuff(); rx$kill()</code> (the
+<code>do_stuff()</code> function may want to wait a couple of seconds before
+making requests, to allow the server time to start).</p>
+</td></tr>
+<tr><td><code>interval</code></td>
+<td>
+<p>The time interval used to check if an HTML page needs to be
+rebuilt (by default, it is checked every second).</p>
+</td></tr>
+<tr><td><code>baseurl</code></td>
+<td>
+<p>The base URL (the full URL will be
+<code>http://host:port/baseurl</code>).</p>
+</td></tr>
+<tr><td><code>initpath</code></td>
+<td>
+<p>The initial path in the URL (e.g. you can open a specific
+HTML file initially).</p>
+</td></tr>
+<tr><td><code>hosturl</code></td>
+<td>
+<p>A function that takes the host address and returns a character
+string to be used in the URL, e.g., <code>function(host) { if (host ==
+'127.0.0.1') 'localhost' else host}</code> to convert <code>127.0.0.1</code> to
+<code>localhost</code> in the URL.</p>
+</td></tr>
+<tr><td><code>auth</code></td>
+<td>
+<p>A list of the form <code>list(scheme, creds)</code> containing the
+authentication scheme and credentials. See
+<a href="https://developer.mozilla.org/en-US/docs/Web/HTTP/Authentication">https://developer.mozilla.org/en-US/docs/Web/HTTP/Authentication</a> for
+more info. Please note that this argument is <em>by no means</em> intended
+for serious HTTP applications and there is <em>no warranty</em> on security.
+You should use other dedicated software packages or services if security is
+important. You have been warned.</p>
+</td></tr>
+<tr><td><code>verbose</code></td>
+<td>
+<p>Whether to print messages when launching the server.</p>
+</td></tr>
+</table>
+<h2 id="sec:value" class="unnumbered">Value</h2>
+<p>A list of configuration information of the form <code>list(host,
+  port, start_server = function(app) {}, ...)</code>.
+</p>
+<h2 id="sec:examples" class="unnumbered">Examples</h2>
+<pre><code class="language-r"># an example of authentication
+servr::httd(auth = list(scheme = &quot;Basic&quot;, creds = servr::auth_basic(&quot;john&quot;, &quot;pa$s!&quot;)),
+    daemon = TRUE)
+</code></pre>
+<pre><code class="language-plain message">#&gt; Serving the directory /Users/runner/work/servr/servr/site/manual at http://127.0.0.1:7833
+</code></pre>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/manual.min.css">
+
+</article>
+</main>
+<footer><div class="flex-col">
+<p>Developed by <a href="https://yihui.org">Yihui Xie</a></p>
+<p>Site built with <a href="https://github.com/yihui/litedown">litedown</a> v1.1.2</p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/sidenotes.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/toc-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/copy-button.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/heading-anchor.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/pages.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/nav-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/prism-lite.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/link-functions.min.js" defer></script>
+</body>
+</html>

@@ -3,36 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-<meta name="generator" content="litedown 0.11.23">
+<meta name="generator" content="litedown 1.1.2">
 <title>servr: A Simple HTTP Server to Serve Static Files or Dynamic Documents</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.14.139/css/default.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.14.139/css/article.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.14.139/css/copy-button.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.14.139/css/heading-anchor.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.14.139/css/pages.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.14.139/css/site.min.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.14.139/css/prism-xcode.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/default.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/article.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/copy-button.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/heading-anchor.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/pages.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/site.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/prism-xcode.min.css">
+<meta name="function-index" content="function-index.json">
 </head>
 <body>
-<nav class="site-nav"><p><a href="index.html">Home</a>
+<nav class="site-nav"><p><a href="index.html" class="brand">servr</a> <small class="version">v0.33.1</small>
 <a href="manual.html">Manual</a>
 <a href="news.html">News</a>
 <a href="playground/">Playground</a>
-<a href="https://github.com/yihui/servr/" class="right"><img src="https://cdn.jsdelivr.net/npm/@primer/octicons@19/build/svg/mark-github-24.svg" alt="GitHub" class="no-invert" /></a></p></nav>
+<span class="site-tools">
+<a href="https://github.com/yihui/servr/" title="GitHub repository"><svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 0 0-2.5 15.6v-2c-1.7.4-2.1-.6-2.1-.6-.3-.6-.7-.8-.7-.8-.5-.4 0-.4 0-.4.6 0 .9.6.9.6.5.8 1.3.6 1.9.4.1-.4.3-.7.4-.8C4.5 11.8 3 11.3 3 8.8c0-.7.3-1.3.7-1.8-.1-.4-.3-2 .1-3 0 0 .6-.2 1.8.7a6 6 0 0 1 4.8 0c1.2-1 1.8-.7 1.8-.7.4 1.2.2 2.6.1 3 .4.5.7 1.1.7 1.8 0 2.5-1.5 3-2.9 3.2.3.2.5.7.5 1.3v2.3A8 8 0 0 0 8 0"/></svg></a>
+</span></p></nav>
 <header class="frontmatter">
 <div class="title"><h1>servr: A Simple HTTP Server to Serve Static Files or Dynamic Documents</h1></div>
-<div class="date"><h3>2026-11-01</h3></div>
+<div class="date"><h3>2027-01-02</h3></div>
 </header>
 <main>
 <article class="">
-<nav id="TOC">
+<nav id="TOC" class="side side-left">
 <ul class="numbered">
 <li><a href="#sec:serve-static-files"><span class="section-number main-number">1</span> Serve static files</a></li>
 <li><a href="#sec:serve-and-watch-a-directory"><span class="section-number main-number">2</span> Serve and watch a directory</a></li>
 <li><a href="#sec:serve-dynamic-documents"><span class="section-number main-number">3</span> Serve dynamic documents</a></li>
 <li><a href="#sec:serve-package-vignettes"><span class="section-number main-number">4</span> Serve package vignettes</a></li>
 <li><a href="#sec:daemonized-server"><span class="section-number main-number">5</span> Daemonized server</a></li>
-<li><a href="#sec:appendix">Appendix</a></li>
+<li><a href="#sec:citation">Citation</a></li>
 </ul>
 </nav>
 <div class="side side-right">
@@ -56,7 +59,7 @@ jsonlite</dd>
 <details><summary>Other contributors</summary>Carson Sievert [ctb], Jesse Anderson [ctb], Ramnath Vaidyanathan [ctb], Romain Lesur [ctb], Posit Software, PBC  [cph, fnd]</details></dd>
 </dl>
 </div>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.14.139/css/manual.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/manual.min.css">
 <div class="side side-right">
 <!-- badges: start -->
 <p><a href="https://github.com/yihui/servr/actions/workflows/R-CMD-check.yaml"><img src="https://github.com/yihui/servr/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check" /></a>
@@ -135,15 +138,15 @@ non-blocking in the R session, which allows you to continue working in the R
 console after the server is launched. This mode can be set via the argument
 <code>daemon = TRUE</code> in most server functions. See <code>?server_config</code> for more
 information.</p>
-<h2 id="sec:appendix" class="appendix">Appendix</h2>
+<h2 id="sec:citation" class="unnumbered">Citation</h2>
 <p>To cite the package <strong>servr</strong> in publications, please use:</p>
-<p>Xie Y (2026). <em>servr: A Simple HTTP Server to Serve Static Files or
+<p>Xie Y (2027). <em>servr: A Simple HTTP Server to Serve Static Files or
 Dynamic Documents</em>. R package version 0.33.1,
 <a href="https://github.com/yihui/servr">https://github.com/yihui/servr</a>.</p>
 <pre><code class="language-latex">@Manual{,
   title = {servr: A Simple HTTP Server to Serve Static Files or Dynamic Documents},
   author = {Yihui Xie},
-  year = {2026},
+  year = {2027},
   note = {R package version 0.33.1},
   url = {https://github.com/yihui/servr},
 }
@@ -153,15 +156,15 @@ Dynamic Documents</em>. R package version 0.33.1,
 </main>
 <footer><div class="flex-col">
 <p>Developed by <a href="https://yihui.org">Yihui Xie</a></p>
-<p>Site built with <a href="https://github.com/yihui/litedown">litedown</a> v0.11.23</p>
+<p>Site built with <a href="https://github.com/yihui/litedown">litedown</a> v1.1.2</p>
 </div></footer>
-<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.14.139/js/sidenotes.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.14.139/js/toc-highlight.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.14.139/js/copy-button.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.14.139/js/heading-anchor.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.14.139/js/pages.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.14.139/js/nav-highlight.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js" defer></script>
-<script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/plugins/autoloader/prism-autoloader.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/sidenotes.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/toc-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/copy-button.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/heading-anchor.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/pages.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/nav-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/prism-lite.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/link-functions.min.js" defer></script>
 </body>
 </html>

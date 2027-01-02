@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<meta name="generator" content="litedown 1.1.2">
+<title>Serve static files under a directory</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/default.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/article.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/copy-button.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/heading-anchor.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/pages.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/site.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/prism-xcode.min.css">
+<meta name="function-index" content="../function-index.json">
+</head>
+<body>
+<nav class="site-nav"><p><a href="../index.html" class="brand">servr</a> <small class="version">v0.33.1</small>
+<a href="../manual.html">Manual</a>
+<a href="../news.html">News</a>
+<a href="../playground/">Playground</a>
+<span class="site-tools">
+<a href="https://github.com/yihui/servr/" title="GitHub repository"><svg width="24" height="24" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0a8 8 0 0 0-2.5 15.6v-2c-1.7.4-2.1-.6-2.1-.6-.3-.6-.7-.8-.7-.8-.5-.4 0-.4 0-.4.6 0 .9.6.9.6.5.8 1.3.6 1.9.4.1-.4.3-.7.4-.8C4.5 11.8 3 11.3 3 8.8c0-.7.3-1.3.7-1.8-.1-.4-.3-2 .1-3 0 0 .6-.2 1.8.7a6 6 0 0 1 4.8 0c1.2-1 1.8-.7 1.8-.7.4 1.2.2 2.6.1 3 .4.5.7 1.1.7 1.8 0 2.5-1.5 3-2.9 3.2.3.2.5.7.5 1.3v2.3A8 8 0 0 0 8 0"/></svg></a>
+</span></p></nav>
+<header class="frontmatter">
+<div class="title"><h1>Serve static files under a directory</h1></div>
+
+
+
+</header>
+<main>
+<article class="">
+<nav id="TOC" class="side side-left">
+<ul>
+<li><a href="#sec:description">Description</a></li>
+<li><a href="#sec:usage">Usage</a></li>
+<li><a href="#sec:arguments">Arguments</a></li>
+<li><a href="#sec:details">Details</a></li>
+<li><a href="#sec:references">References</a></li>
+<li><a href="#sec:examples">Examples</a></li>
+</ul>
+</nav>
+<h2 id="sec:description" class="unnumbered">Description</h2>
+<p>If there is an &lsquo;<span class="file">index.html</span>&rsquo; under this directory, it will be displayed;
+otherwise the list of files is displayed, with links on their names. After we
+run this function, we can go to &lsquo;<span class="samp">http://localhost:port</span>&rsquo; to browse the
+web pages either created from R or read from HTML files.
+</p>
+<h2 id="sec:usage" class="unnumbered">Usage</h2>
+<pre><code class="language-r">httd(dir = ".", ..., response = NULL)
+
+httr(dir = ".", ...)
+
+httw(
+  dir = ".",
+  watch = ".",
+  pattern = NULL,
+  all_files = FALSE,
+  filter = NULL,
+  handler = NULL,
+  ...
+)</code></pre>
+<h2 id="sec:arguments" class="unnumbered">Arguments</h2>
+<table class="desc-table" role = "presentation">
+<tr><td><code>dir</code></td>
+<td>
+<p>The root directory to serve.</p>
+</td></tr>
+<tr><td><code>...</code></td>
+<td>
+<p>Server configurations passed to <code><a href="server-config.html">server_config</a>()</code>.</p>
+</td></tr>
+<tr><td><code>response</code></td>
+<td>
+<p>A function of the form <code>function(path, res, ...)</code> that
+takes a file path and server response as input, and return a new response.
+This can be useful for post-processing the response (for experts only).</p>
+</td></tr>
+<tr><td><code>watch</code></td>
+<td>
+<p>A directory under which <code>httw()</code> is to watch for changes.
+If it is a relative path, it is relative to the <code>dir</code> argument.</p>
+</td></tr>
+<tr><td><code>pattern</code></td>
+<td>
+<p>A regular expression passed to <code><a href="https://rdrr.io/r/base/list.files.html">list.files</a>()</code> to
+determine the files to watch.</p>
+</td></tr>
+<tr><td><code>all_files</code></td>
+<td>
+<p>Whether to watch all files including the hidden files.</p>
+</td></tr>
+<tr><td><code>filter</code></td>
+<td>
+<p>A function to filter the file paths returned from
+<code>list.files()</code> (e.g., you can exclude certain files from the watch
+list).</p>
+</td></tr>
+<tr><td><code>handler</code></td>
+<td>
+<p>A function to be called every time any files are changed or
+added under the directory; its argument is a character vector of the
+filenames of the files modified or added.</p>
+</td></tr>
+</table>
+<h2 id="sec:details" class="unnumbered">Details</h2>
+<p><code>httd()</code> is a static file server by default (its <code>response</code>
+argument can turn it into a dynamic file server).
+</p>
+<p><code>httr()</code> is based on <code>httd()</code> with a custom
+<code>response</code> function that executes R files via <code>xfun::record()</code>,
+so that you will see the output of an R script as an HTML page. The page
+will be automatically updated when the R script is modified and saved.
+</p>
+<p><code>httw()</code> is similar to <code>httd()</code> but watches for changes
+under the directory: if an HTML file is being viewed in the browser, and
+any files are modified under the directory, the HTML page will be
+automatically refreshed.
+</p>
+<h2 id="sec:references" class="unnumbered">References</h2>
+<p><a href="https://github.com/yihui/servr">https://github.com/yihui/servr</a>
+</p>
+<h2 id="sec:examples" class="unnumbered">Examples</h2>
+<pre><code class="language-r">servr::httd(daemon = TRUE)
+</code></pre>
+<pre><code class="language-plain message">#&gt; Serving the directory /Users/runner/work/servr/servr/site/manual at http://127.0.0.1:4321
+</code></pre>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/css/manual.min.css">
+
+</article>
+</main>
+<footer><div class="flex-col">
+<p>Developed by <a href="https://yihui.org">Yihui Xie</a></p>
+<p>Site built with <a href="https://github.com/yihui/litedown">litedown</a> v1.1.2</p>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/sidenotes.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/toc-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/copy-button.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/heading-anchor.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/pages.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/nav-highlight.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/prism-lite.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@xiee/utils@1.18.5/js/link-functions.min.js" defer></script>
+</body>
+</html>

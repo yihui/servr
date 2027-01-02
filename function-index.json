@@ -1,0 +1,22 @@
+{
+  "package": "servr",
+  "functions": {
+    "auth_basic": "manual/auth-basic.html",
+    "browse_last": "manual/browse-last.html",
+    "create_server": "manual/create-server.html",
+    "daemon_stop": "manual/daemon-stop.html",
+    "daemon_list": "manual/daemon-stop.html",
+    "jekyll": "manual/dynamic-site.html",
+    "rmdv2": "manual/dynamic-site.html",
+    "rmdv1": "manual/dynamic-site.html",
+    "httd": "manual/httd.html",
+    "httr": "manual/httd.html",
+    "httw": "manual/httd.html",
+    "make": "manual/make.html",
+    "random_port": "manual/random-port.html",
+    "redirect": "manual/redirect.html",
+    "serve_example": "manual/serve-example.html",
+    "server_config": "manual/server-config.html",
+    "vign": "manual/vign.html"
+  }
+}
